@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigazione Cabine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --surface: #ffffff;
+            --surface-variant: #f8fafc;
+            --surface-container: #f1f5f9;
+            --on-surface: #0f172a;
+            --on-surface-variant: #64748b;
+            --outline: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --radius: 16px;
+            --radius-sm: 8px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 24px;
+            color: var(--on-surface);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: var(--gradient);
+            padding: 40px 32px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .search-section {
+            margin-bottom: 32px;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 24px 16px 56px;
+            border: 2px solid var(--outline);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 500;
+            background: var(--surface-variant);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            background: var(--surface);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            color: var(--on-surface-variant);
+            transition: color 0.3s ease;
+        }
+
+        .search-input:focus + .search-icon {
+            color: var(--primary);
+        }
+
+        .cabin-grid {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .cabin-card {
+            background: var(--surface);
+            border: 1px solid var(--outline);
+            border-radius: var(--radius-sm);
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cabin-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .cabin-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border-color: var(--primary);
+        }
+
+        .cabin-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .cabin-card:active {
+            transform: translateY(-4px);
+        }
+
+        .cabin-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cabin-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--on-surface);
+            margin-bottom: 4px;
+        }
+
+        .cabin-coords {
+            font-size: 0.875rem;
+            color: var(--on-surface-variant);
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+
+        .cabin-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navigate-btn {
+            background: var(--gradient);
+        }
+
+        .edit-btn {
+            background: var(--secondary);
+        }
+
+        .delete-btn {
+            background: #ef4444;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .action-btn svg {
+            width: 16px;
+            height: 16px;
+            color: white;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 24px;
+            color: var(--on-surface-variant);
+        }
+
+        .no-results-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            opacity: 0.5;
+        }
+
+        .add-cabin-section {
+            background: var(--surface-container);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-top: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: var(--on-surface);
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .form-field {
+            position: relative;
+        }
+
+        .form-label {
+            position: absolute;
+            left: 16px;
+            top: 16px;
+            color: var(--on-surface-variant);
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            background: var(--surface);
+            padding: 0 4px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--outline);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            background: var(--surface);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+        }
+
+        .form-input:focus,
+        .form-input:not(:placeholder-shown) {
+            border-color: var(--primary);
+        }
+
+        .form-input:focus + .form-label,
+        .form-input:not(:placeholder-shown) + .form-label {
+            transform: translateY(-28px) scale(0.875);
+            color: var(--primary);
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 16px 32px;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+            
+            .header {
+                padding: 32px 24px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 24px;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 32px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: var(--on-surface);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .modal-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-btn.cancel {
+            background: var(--surface-container);
+            color: var(--on-surface-variant);
+        }
+
+        .modal-btn.confirm {
+            background: var(--primary);
+            color: white;
+        }
+
+        .modal-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cabin-card {
+            animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛜 Navigatore Cabine</h1>
+            <p>Trova e raggiungi facilmente le tue destinazioni</p>
+        </div>
+
+        <div class="content">
+            <div class="search-section">
+                <div class="search-container">
+                    <input type="text" id="searchCabin" class="search-input" placeholder="Cerca cabina per nome...">
+                    <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div id="cabinGrid" class="cabin-grid"></div>
+
+            <div class="add-cabin-section">
+                <h2 class="section-title">➕ Aggiungi Nuova Cabina</h2>
+                <form id="addCabinForm">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <input type="text" id="cabinNameInput" class="form-input" placeholder=" " required>
+                            <label for="cabinNameInput" class="form-label">Nome Cabina</label>
+                        </div>
+                        <div class="form-field">
+                            <input type="text" id="cabinCoordsInput" class="form-input" placeholder=" " required>
+                            <label for="cabinCoordsInput" class="form-label">Coordinate (lat, lon)</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="add-btn">Aggiungi Cabina</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal per editing -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">✏️ Modifica Cabina</h3>
+            <form id="editForm">
+                <div class="form-field">
+                    <input type="text" id="editNameInput" class="form-input" placeholder=" " required>
+                    <label for="editNameInput" class="form-label">Nome Cabina</label>
+                </div>
+                <div class="form-field">
+                    <input type="text" id="editCoordsInput" class="form-input" placeholder=" " required>
+                    <label for="editCoordsInput" class="form-label">Coordinate (lat, lon)</label>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="modal-btn cancel" id="cancelEdit">Annulla</button>
+                    <button type="submit" class="modal-btn confirm">Salva</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal per conferma eliminazione -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">🗑️ Elimina Cabina</h3>
+            <p>Sei sicuro di voler eliminare "<span id="deleteCabinName"></span>"?</p>
+            <p style="color: var(--on-surface-variant); font-size: 0.875rem; margin-top: 8px;">Questa azione non può essere annullata.</p>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn cancel" id="cancelDelete">Annulla</button>
+                <button type="button" class="modal-btn delete" id="confirmDelete">Elimina</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cabinGridElement = document.getElementById('cabinGrid');
+        const addCabinForm = document.getElementById('addCabinForm');
+        const cabinNameInput = document.getElementById('cabinNameInput');
+        const cabinCoordsInput = document.getElementById('cabinCoordsInput');
+        const searchCabinInput = document.getElementById('searchCabin');
+
+        // Modal elements
+        const editModal = document.getElementById('editModal');
+        const editForm = document.getElementById('editForm');
+        const editNameInput = document.getElementById('editNameInput');
+        const editCoordsInput = document.getElementById('editCoordsInput');
+        const cancelEditBtn = document.getElementById('cancelEdit');
+
+        const deleteModal = document.getElementById('deleteModal');
+        const deleteCabinName = document.getElementById('deleteCabinName');
+        const cancelDeleteBtn = document.getElementById('cancelDelete');
+        const confirmDeleteBtn = document.getElementById('confirmDelete');
+
+        let currentEditIndex = -1;
+        let currentDeleteIndex = -1;
+
+        const initialCabine = [
+            { nome: "Rifugio Monte Bianco", lat: 45.8326, lon: 6.8652 },
+            { nome: "Cabina Val d'Aosta", lat: 45.7366, lon: 7.3205 },
+            { nome: "Rifugio Dolomiti", lat: 46.4102, lon: 11.8440 }
+        ];
+
+        let cabine = [];
+
+        // Simulazione localStorage per l'ambiente Claude
+        let mockStorage = {};
+        const mockLocalStorage = {
+            getItem: (key) => mockStorage[key] || null,
+            setItem: (key, value) => mockStorage[key] = value
+        };
+
+        function loadCabine() {
+            const storedCabine = mockLocalStorage.getItem('mieCabine');
+            if (storedCabine) {
+                cabine = JSON.parse(storedCabine);
+            } else {
+                cabine = [...initialCabine];
+            }
+        }
+
+        function saveCabine() {
+            mockLocalStorage.setItem('mieCabine', JSON.stringify(cabine));
+        }
+
+        function renderCabine(filterText = '') {
+            cabinGridElement.innerHTML = '';
+            const lowerFilterText = filterText.toLowerCase().trim();
+
+            let filteredCabine = cabine;
+            if (lowerFilterText) {
+                filteredCabine = cabine.filter(c => c.nome.toLowerCase().includes(lowerFilterText));
+            }
+
+            if (filteredCabine.length === 0) {
+                const noResults = document.createElement('div');
+                noResults.className = 'no-results';
+                noResults.innerHTML = `
+                    <svg class="no-results-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <p>${cabine.length > 0 && lowerFilterText ? 
+                        `Nessuna cabina trovata per "${filterText}"` : 
+                        "Nessuna cabina salvata. Aggiungi la prima!"}</p>
+                `;
+                cabinGridElement.appendChild(noResults);
+                return;
+            }
+
+            filteredCabine.forEach((cabina, index) => {
+                const cabinCard = document.createElement('div');
+                cabinCard.className = 'cabin-card';
+                cabinCard.style.animationDelay = `${index * 0.1}s`;
+                
+                cabinCard.innerHTML = `
+                    <div class="cabin-info">
+                        <div>
+                            <div class="cabin-name">${cabina.nome}</div>
+                            <div class="cabin-coords">${cabina.lat.toFixed(6)}, ${cabina.lon.toFixed(6)}</div>
+                        </div>
+                        <div class="cabin-actions">
+                            <button class="action-btn navigate-btn" type="button" title="Naviga">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </button>
+                            <button class="action-btn edit-btn" type="button" title="Modifica">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            </button>
+                            <button class="action-btn delete-btn" type="button" title="Elimina">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                cabinCard.addEventListener('click', (e) => {
+                    if (!e.target.closest('.action-btn')) {
+                        const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${cabina.lat},${cabina.lon}`;
+                        window.open(mapsUrl, '_blank');
+                    }
+                });
+
+                const navigateBtn = cabinCard.querySelector('.navigate-btn');
+                const editBtn = cabinCard.querySelector('.edit-btn');
+                const deleteBtn = cabinCard.querySelector('.delete-btn');
+
+                navigateBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${cabina.lat},${cabina.lon}`;
+                    window.open(mapsUrl, '_blank');
+                });
+
+                editBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    currentEditIndex = index;
+                    editNameInput.value = cabina.nome;
+                    editCoordsInput.value = `${cabina.lat}, ${cabina.lon}`;
+                    showModal(editModal);
+                });
+
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    currentDeleteIndex = index;
+                    deleteCabinName.textContent = cabina.nome;
+                    showModal(deleteModal);
+                });
+
+                cabinGridElement.appendChild(cabinCard);
+            });
+        }
+
+        function showModal(modal) {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideModal(modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Event listeners per i modal
+        cancelEditBtn.addEventListener('click', () => {
+            hideModal(editModal);
+            currentEditIndex = -1;
+        });
+
+        cancelDeleteBtn.addEventListener('click', () => {
+            hideModal(deleteModal);
+            currentDeleteIndex = -1;
+        });
+
+        editForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const nome = editNameInput.value.trim();
+            const coordsString = editCoordsInput.value.trim();
+            const coordsArray = coordsString.split(',');
+
+            if (!nome) {
+                alert("Per favore, inserisci il nome della cabina.");
+                return;
+            }
+
+            if (coordsArray.length !== 2) {
+                alert("Per favore, inserisci le coordinate nel formato 'latitudine, longitudine'.");
+                return;
+            }
+
+            const lat = parseFloat(coordsArray[0].trim());
+            const lon = parseFloat(coordsArray[1].trim());
+
+            if (isNaN(lat) || isNaN(lon)) {
+                alert("Le coordinate inserite non sono numeri validi.");
+                return;
+            }
+
+            if (currentEditIndex >= 0) {
+                cabine[currentEditIndex] = { nome, lat, lon };
+                saveCabine();
+                renderCabine(searchCabinInput.value);
+                hideModal(editModal);
+                currentEditIndex = -1;
+            }
+        });
+
+        confirmDeleteBtn.addEventListener('click', () => {
+            if (currentDeleteIndex >= 0) {
+                cabine.splice(currentDeleteIndex, 1);
+                saveCabine();
+                renderCabine(searchCabinInput.value);
+                hideModal(deleteModal);
+                currentDeleteIndex = -1;
+            }
+        });
+
+        // Chiudi modal cliccando fuori
+        [editModal, deleteModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    hideModal(modal);
+                }
+            });
+        });
+
+        addCabinForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const nome = cabinNameInput.value.trim();
+            const coordsString = cabinCoordsInput.value.trim();
+            const coordsArray = coordsString.split(',');
+
+            if (!nome) {
+                alert("Per favore, inserisci il nome della cabina.");
+                return;
+            }
+
+            if (coordsArray.length !== 2) {
+                alert("Per favore, inserisci le coordinate nel formato 'latitudine, longitudine'.");
+                return;
+            }
+
+            const lat = parseFloat(coordsArray[0].trim());
+            const lon = parseFloat(coordsArray[1].trim());
+
+            if (isNaN(lat) || isNaN(lon)) {
+                alert("Le coordinate inserite non sono numeri validi.");
+                return;
+            }
+
+            cabine.push({ nome, lat, lon });
+            saveCabine();
+            renderCabine(searchCabinInput.value);
+            addCabinForm.reset();
+            
+            // Feedback visivo
+            const addBtn = addCabinForm.querySelector('.add-btn');
+            const originalText = addBtn.textContent;
+            addBtn.textContent = '✓ Aggiunta!';
+            addBtn.style.background = 'var(--success)';
+            setTimeout(() => {
+                addBtn.textContent = originalText;
+                addBtn.style.background = 'var(--gradient)';
+            }, 2000);
+        });
+
+        searchCabinInput.addEventListener('input', function() {
+            renderCabine(this.value);
+        });
+
+        loadCabine();
+        renderCabine();
+    </script>
+</body>
+</html>
